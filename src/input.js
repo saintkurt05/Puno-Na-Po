@@ -1,4 +1,4 @@
-// MRT-2 Rush: one button. Touch, mouse or keyboard become jump:press / jump:release.
+// Puno Na Po: one button. Touch, mouse or keyboard become jump:press / jump:release.
 import { MODE } from './config.js';
 import { state, on, emit } from './state.js';
 

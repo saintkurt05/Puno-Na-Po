@@ -1,4 +1,4 @@
-// MRT-2 Rush: the city. Parallax background, passing trains, rain, splashes, debris, vignette.
+// Puno Na Po: the city. Parallax background, passing trains, rain, splashes, debris, vignette.
 import { MODE, VIEW_H, STREET_Y, PALETTE as C } from './config.js';
 import { state, on } from './state.js';
 

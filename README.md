@@ -1,6 +1,6 @@
 <div align="center">
 
-# MRT-2 Rush
+# Puno Na Po
 
 **A one-thumb crowd runner through a rainy rush hour in Manila, where the only way onto the train is to bring enough people to push.**
 
@@ -9,29 +9,31 @@
 ![Tests](https://img.shields.io/badge/tests-100_passing-12915A)
 ![License](https://img.shields.io/badge/license-MIT-D8262F)
 
-[**Play it in your browser**](https://saintkurt05.github.io/MRT-2-Rush/) · [Run it](#run-it) · [How to play](#how-to-play) · [How it works](#how-it-works) · [Tests](#tests)
+[**Play it in your browser**](https://saintkurt05.github.io/Puno-Na-Po/) · [Run it](#run-it) · [How to play](#how-to-play) · [How it works](#how-it-works) · [Tests](#tests)
 
 <img src="docs/demo.webp" alt="A crowd of commuters runs along an MRT-2 platform in the rain, grabs a mystery box and smashes through what is in the way" width="640">
 
 </div>
 
+*Puno na po* means "it's full", which is what you hear when there's no more room on the train.
+
 You start as one commuter. Every stranded person you touch joins the run, and the whole crowd jumps with you, over gaps, floods and open manholes. Packed train doors only open if there are enough of you: `8+` means eight people. You lose them one at a time, and when nobody is left, the game stops joking.
 
 | Start | Packed door, `8+` | Footbridge |
 | :---: | :---: | :---: |
-| <img src="docs/menu.png" alt="Start screen with an MRT-2 station sign reading MRT-2 Rush and an LED board reading next train 47 mins" width="280"> | <img src="docs/door.png" alt="Twelve commuters jump onto a platform toward a train door crammed with people, marked 8 plus" width="280"> | <img src="docs/footbridge.png" alt="A crowd of 47 streams up onto a footbridge above a barrier and a live cable" width="280"> |
+| <img src="docs/menu.png" alt="Start screen with an MRT-2 station sign reading Puno Na Po and an LED board reading next train 47 mins" width="280"> | <img src="docs/door.png" alt="Twelve commuters jump onto a platform toward a train door crammed with people, marked 8 plus" width="280"> | <img src="docs/footbridge.png" alt="A crowd of 47 streams up onto a footbridge above a barrier and a live cable" width="280"> |
 | **Jeepney, pushed through** | **Umbrella Glide** | **The ending** |
 | <img src="docs/smash.png" alt="Twenty-three commuters knock a Cubao jeepney out of the way" width="280"> | <img src="docs/glide.png" alt="Ten commuters float under coloured umbrellas above a flooded street with an open manhole" width="280"> | <img src="docs/ending.png" alt="White text on black: Filipinos don't deserve this. We deserve better public transportation." width="280"> |
 
 ## Run it
 
-The quickest way is the [live version](https://saintkurt05.github.io/MRT-2-Rush/). On a phone, turn it sideways.
+The quickest way is the [live version](https://saintkurt05.github.io/Puno-Na-Po/). On a phone, turn it sideways.
 
 To run your own copy, there is nothing to install or build. You need Python 3, or any other static file server.
 
 ```sh
-git clone https://github.com/saintkurt05/MRT-2-Rush.git
-cd MRT-2-Rush
+git clone https://github.com/saintkurt05/Puno-Na-Po.git
+cd Puno-Na-Po
 python3 -m http.server 8000
 ```
 

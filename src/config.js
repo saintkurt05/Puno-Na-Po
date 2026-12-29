@@ -1,4 +1,4 @@
-// MRT-2 Rush: shared constants and jump maths. Lead-owned. Units: virtual px (540 tall), seconds. y grows DOWN.
+// Puno Na Po: shared constants and jump maths. Lead-owned. Units: virtual px (540 tall), seconds. y grows DOWN.
 
 export const VIEW_W = 960;
 export const VIEW_H = 540;

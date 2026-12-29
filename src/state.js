@@ -1,4 +1,4 @@
-// MRT-2 Rush: the single source of truth and the event bus. Lead-owned.
+// Puno Na Po: the single source of truth and the event bus. Lead-owned.
 import { MODE, SPEED_START, VIEW_W, VIEW_H } from './config.js';
 
 export const state = {

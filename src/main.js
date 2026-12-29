@@ -1,4 +1,4 @@
-// MRT-2 Rush: composition root. Lead-owned. The only file that imports every system.
+// Puno Na Po: composition root. Lead-owned. The only file that imports every system.
 import { emit } from './state.js';
 import * as game from './game.js';
 import * as input from './input.js';

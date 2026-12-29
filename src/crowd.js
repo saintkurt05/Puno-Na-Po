@@ -1,4 +1,4 @@
-// MRT-2 Rush: the horde. Every commuter is its own body; one button press rolls through the pack front to back.
+// Puno Na Po: the horde. Every commuter is its own body; one button press rolls through the pack front to back.
 import {
   MODE, ANCHOR_X, HORDE_SPREAD, HORDE_SPACING, HORDE_LANES, WAVE_FOLLOW, MAX_CROWD, BODY_W, BODY_H, STEP_UP,
   JUMP_V, GRAVITY, HOLD_GRAVITY, HOLD_MAX, TAP_MIN, COYOTE, JUMP_BUFFER, MAX_FALL, GLIDE_VY, STREET_Y, DEATH_Y,

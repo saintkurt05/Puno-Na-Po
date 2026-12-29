@@ -1,4 +1,4 @@
-// MRT-2 Rush: endless level. Chunk builder (pure), pooled runtime, and drawing of platforms, obstacles and badges.
+// Puno Na Po: endless level. Chunk builder (pure), pooled runtime, and drawing of platforms, obstacles and badges.
 import {
   MODE, TIER_Y, STREET_Y, VIEW_H, ANCHOR_X, STATIONS, OBSTACLES, PALETTE as C, STATION_SECONDS, maxGap, speedAt,
 } from './config.js';

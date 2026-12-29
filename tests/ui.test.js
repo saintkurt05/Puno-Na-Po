@@ -52,7 +52,7 @@ test('markup: exact lines, ids, viewport, no long dashes, no zoom', () => {
   assert.equal(HEADLINE, LINE);
   assert.match(html, /<p>Rotate your phone to Landscape<\/p>/);
   assert.match(html, /viewport-fit=cover/);
-  assert.match(html, /<title>MRT-2 Rush<\/title>/);
+  assert.match(html, /<title>Puno Na Po<\/title>/);
   assert.match(html, /<noscript>/);
   for (const id of ['stage', 'game', 'menu', 'hud', 'pause', 'over', 'rotate', 'btn-again']) assert.ok($(id), id);
   assert.equal(nodes.size, [...html.matchAll(/\sid="/g)].length, 'duplicate id');

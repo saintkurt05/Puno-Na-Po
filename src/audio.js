@@ -1,4 +1,4 @@
-// MRT-2 Rush: every sound is synthesized here with Web Audio. Driven only by events; does nothing if audio is unavailable.
+// Puno Na Po: every sound is synthesized here with Web Audio. Driven only by events; does nothing if audio is unavailable.
 import { MODE, SPEED_MAX, SPEED_START } from './config.js';
 import { state, on } from './state.js';
 

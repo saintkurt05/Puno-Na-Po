@@ -1,4 +1,4 @@
-// MRT-2 Rush: loop, modes, clock, camera and render order. Lead-owned.
+// Puno Na Po: loop, modes, clock, camera and render order. Lead-owned.
 import { MODE, MAX_DT, VIEW_W, VIEW_H, DPR_CAP, MENU_SPEED, MINUTES_PER_SECOND, STATION_SECONDS, STATIONS, POWERS, speedAt } from './config.js';
 import { state, emit, on, resetRun } from './state.js';
 import { setSpriteRes, warmSprites } from './sprites.js';

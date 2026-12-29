@@ -1,4 +1,4 @@
-// MRT-2 Rush: stranded commuters, `?` boxes, power-ups, recruit streams, bursts and popups.
+// Puno Na Po: stranded commuters, `?` boxes, power-ups, recruit streams, bursts and popups.
 import { ANCHOR_X, BOX_LIFT, BOX_SIZE, BODY_W, MAX_CROWD, PALETTE, POWERS, STREET_Y } from './config.js';
 import { state, emit, on, leaveBehind } from './state.js';
 import { drawCommuter, LOOKS, LOOK_COUNT } from './sprites.js';

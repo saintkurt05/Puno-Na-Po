@@ -1,4 +1,4 @@
-// MRT-2 Rush: HUD, menu, pause, portrait guard and the ending. DOM only, touched only on change.
+// Puno Na Po: HUD, menu, pause, portrait guard and the ending. DOM only, touched only on change.
 import { MODE, POWERS, STATIONS } from './config.js';
 import { state, on, emit } from './state.js';
 

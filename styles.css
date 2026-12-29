@@ -1,4 +1,4 @@
-/* MRT-2 Rush: station signage over the canvas. --u is one virtual pixel (540 tall). */
+/* Puno Na Po: station signage over the canvas. --u is one virtual pixel (540 tall). */
 :root {
   --u: min(calc(100vw / 960), calc(100vh / 540));
   --ink: #1a1630; --line: #7b3fb5; --deep: #4d2380; --white: #f6f3ea; --amber: #ffb545; --led-bg: #0d0a08; --tactile: #ffcf2e;

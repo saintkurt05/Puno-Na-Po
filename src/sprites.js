@@ -1,4 +1,4 @@
-// MRT-2 Rush: the commuters. Lead-owned. Vector art, cached to small canvases the first time each pose is needed.
+// Puno Na Po: the commuters. Lead-owned. Vector art, cached to small canvases the first time each pose is needed.
 // drawCommuter(ctx, look, pose, t, x, footY, scale)
 //   pose: 'run' (t = cycle phase 0..1), 'jump', 'fall', 'wait' (idle, umbrella), 'stand' (idle), 'glide' (umbrella up), 'lost' (tumble)
 const INK = '#1a1630';

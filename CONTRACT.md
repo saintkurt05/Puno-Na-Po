@@ -1,4 +1,4 @@
-# MRT-2 Rush interface contract
+# Puno Na Po interface contract
 
 A strict 2D left-to-right crowd runner in the mould of Zombie Tsunami: one button (tap = hop, hold = big jump), a growing horde, tiers, push-through number badges, `?` boxes. NOT a lane runner. Rainy rush hour at MRT-2, Manila. Landscape phones first.
 

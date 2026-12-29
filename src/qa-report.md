@@ -1,4 +1,4 @@
-# QA report: MRT-2 Rush
+# QA report: Puno Na Po
 
 Date 2026-12-29. Method: Node tests on the real modules, plus the real page in headless Chrome over the DevTools protocol (dispatched touch events, phone, tablet and portrait sizes, CPU throttling). Machine: Apple M4 desktop. **No physical phone was used.**
 
