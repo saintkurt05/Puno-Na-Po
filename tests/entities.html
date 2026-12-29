@@ -1,0 +1,37 @@
+<!doctype html><meta charset=utf-8><title>entities harness</title>
+<body style="margin:0;background:#1a1630"><canvas id=c></canvas><script type=module>
+// ?t=seconds freezes at that moment; ?live runs in real time (tap to hop). ?roll=0..1 fixes the box result.
+import { state, on, emit, resetRun } from '../src/state.js';
+import { ANCHOR_X, STREET_Y, MODE, HORDE_LANES } from '../src/config.js';
+import { drawCommuter, setSpriteRes } from '../src/sprites.js';
+import * as E from '../src/entities.js';
+import { initAudio, audioStats } from '../src/audio.js';
+const q = new URLSearchParams(location.search), W = 1170, H = 540, R = 1.5, roll = q.has('roll') ? +q.get('roll') : null;
+c.width = W * R; c.height = H * R; c.style.width = W + 'px';
+const x = c.getContext('2d'); setSpriteRes(R); state.view.w = W; state.view.dpr = R;
+initAudio(); E.initEntities();
+on('recruit', (p) => { state.runners.push({ x: p.x, y: STREET_Y, look: p.look }); state.crowdCount = state.runners.length; });
+resetRun(); state.mode = MODE.PLAYING; emit('mode', { mode: MODE.PLAYING, prev: MODE.MENU }); emit('run:start');
+state.runners.push({ x: ANCHOR_X, y: STREET_Y, look: 0 }); E.resetEntities();
+if (roll !== null) E.setEntitiesRand(() => roll);
+let vy = 0, y = STREET_Y, next = 460, n = 0;
+addEventListener('pointerdown', () => { if (y >= STREET_Y) { vy = -640; emit('jump'); } });
+function sim(dt) {
+  state.time += dt; state.runTime += dt; state.scrollX += 300 * dt; state.speed = 300;
+  while (next < state.scrollX + W + 80) { n++; emit('spawn', { kind: n % 7 === 4 ? 'box' : 'recruit', x: next, y: n % 5 === 0 ? STREET_Y - 100 : STREET_Y }); next += n % 3 ? 95 : 190; }
+  if (q.has('t') && Math.abs(state.scrollX + ANCHOR_X - 750) < 40 && y >= STREET_Y) vy = -640;
+  vy += 2600 * dt; y = Math.min(STREET_Y, y + vy * dt); if (y === STREET_Y) vy = 0;
+  state.runners.forEach((r, i) => { r.x += 300 * dt; r.x += (state.scrollX + ANCHOR_X - i * Math.min(17, 210 / state.runners.length) - r.x) * dt * 6; r.y = y; });
+  E.updateEntities(dt);
+}
+function draw() {
+  x.setTransform(R, 0, 0, R, 0, 0); x.fillStyle = '#4a3a7c'; x.fillRect(0, 0, W, H); x.fillStyle = '#38344f'; x.fillRect(0, STREET_Y, W, 90);
+  E.drawEntities(x);
+  for (let i = state.runners.length - 1; i >= 0; i--) { const r = state.runners[i]; drawCommuter(x, r.look, r.y < STREET_Y ? 'jump' : 'run', state.time * 2 + i * 0.13, r.x - state.scrollX, r.y + HORDE_LANES[i % 5]); }
+  E.drawPopups(x);
+  if (q.has('live')) { x.fillStyle = '#fff'; x.font = '14px monospace'; x.fillText(JSON.stringify(audioStats()), 10, 20); }
+}
+if (q.has('popups')) { [['+1', 'good', 200], ['-3', 'bad', 330], ['KULANG! 8+', 'bad', 480], ['SAKAY NA!', 'good', 660], ['BEEP CARD EXPRESS', 'info', 900]].forEach(([text, tone, px]) => emit('popup', { text, tone, x: px, y: 200 })); }
+if (q.has('live')) { let l = 0; (function f(now) { sim(Math.min(1 / 30, (now - l) / 1000 || 0)); l = now; draw(); requestAnimationFrame(f); })(0); }
+else { for (let t = +(q.get('t') ?? 0.2); t > 0; t -= 1 / 60) sim(1 / 60); draw(); }
+</script>

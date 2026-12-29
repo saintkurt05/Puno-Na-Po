@@ -1,0 +1,59 @@
+<!doctype html><meta charset="utf-8"><title>World and level harness</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style>
+<canvas id="c"></canvas>
+<script type="module">
+// ?t=30 seconds into a run  ?seed=3  ?gallery=1|2|3 every obstacle  ?chunk=id one chunk  ?crowd=8  ?menu  ?play (animates)  ?smash=0.3 | ?shove=0.3
+// ?grey  ?x=400 extra scroll  ?dpr=2  ?low
+import { state, emit, resetRun } from '../src/state.js';
+import { MODE, OBSTACLES, speedAt, TIER_Y, ANCHOR_X } from '../src/config.js';
+import { fitView } from '../src/game.js';
+import { setSpriteRes, drawCommuter } from '../src/sprites.js';
+import * as level from '../src/level.js';
+import * as world from '../src/world.js';
+const q = new URLSearchParams(location.search), n = (k, d) => (q.has(k) ? +q.get(k) : d);
+const cv = document.getElementById('c'), ctx = cv.getContext('2d', { alpha: false });
+if (q.has('grey')) cv.style.filter = 'grayscale(1)';
+const dpr = n('dpr', 2);
+fitView(innerWidth, innerHeight, dpr); cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
+setSpriteRes(state.view.scale * dpr);
+state.settings.lowFps = q.has('low');
+world.initWorld(); level.initLevel(); resetRun(); level.seedLevel(n('seed', 3)); level.resetLevel(); world.resetWorld();
+emit('view', state.view);
+state.mode = q.has('menu') ? MODE.MENU : MODE.PLAYING;
+state.crowdCount = n('crowd', 8);
+const step = (dt) => { state.time += dt; if (!q.has('menu')) state.runTime += dt; state.speed = q.has('menu') ? 90 : speedAt(state.runTime); state.scrollX += state.speed * dt; level.updateLevel(dt); world.updateWorld(dt); };
+for (let t = 0; t < n('t', 1); t += 1 / 60) step(1 / 60);
+state.scrollX += n('x', 0); level.updateLevel(0); world.updateWorld(0);
+function put(type, x, tier, variant) { const d = OBSTACLES[type]; state.obstacles.push({ type, kind: d.kind, x: state.scrollX + x, y: TIER_Y[tier], w: d.w, h: d.h, need: d.need || 0, cleared: false, clearT: 0, clearDir: 1, variant, pop: 0, shoved: false }); }
+if (q.has('gallery')) {
+  const g = n('gallery', 1); state.obstacles.length = 0; state.platforms.length = 0;
+  state.platforms.push({ x: state.scrollX - 100, w: 3000, y: TIER_Y[0], tier: 0, kind: 'street', flooded: g === 3, seed: 1 });
+  if (g === 1) { put('turnstile', 60, 0, 0); put('tricycle', 180, 0, 0); put('traindoor', 340, 0, 0); put('jeepney', 560, 0, 0); put('cable', 800, 0, 0); put('manhole', 900, 0, 0); put('barrier', 1010, 0, 0); }
+  if (g === 2) { put('bus', 40, 0, 0); put('bus', 330, 0, 1); put('jeepney', 620, 0, 1); put('traindoor', 850, 0, 1); }
+  if (g === 3) { put('jeepney', 40, 0, 2); put('bus', 270, 0, 2); put('traindoor', 560, 0, 2); put('tricycle', 770, 0, 1); put('tricycle', 900, 0, 2); }
+}
+if (q.has('chunk')) {
+  const k = level.buildChunk(q.get('chunk'), state.speed, level.mulberry(n('seed', 3))), o = state.scrollX - n('x', 0);
+  state.obstacles.length = 0; state.platforms.length = 0;
+  for (const p of k.platforms) state.platforms.push({ ...p, x: p.x + o }); for (const b of k.obstacles) state.obstacles.push({ ...b, x: b.x + o, cleared: false, clearT: 0, clearDir: 1, pop: 0, shoved: false });
+}
+for (const [key, shoved] of [['smash', false], ['shove', true]]) if (q.has(key)) {
+  for (const o of state.obstacles) { o.cleared = true; o.shoved = shoved; o.clearDir = shoved ? -1 : 1; emit(shoved ? 'impact' : 'smash', { type: o.type, x: o.x, y: o.y, w: o.w, h: o.h, need: o.need, bonus: 0 }); o.shoved = shoved; }
+  for (let t = 0; t < n(key, 0.3); t += 1 / 60) { world.updateWorld(1 / 60); for (const o of state.obstacles) o.clearT += 1 / 60; }
+}
+function horde() { // stand-ins, so contrast can be judged
+  for (let i = Math.min(12, state.crowdCount) - 1; i >= 0; i--) {
+    const x = ANCHOR_X - i * 17, wx = state.scrollX + x; let y = 452, on = false;
+    for (const p of state.platforms) if (wx > p.x && wx < p.x + p.w && (!on || p.y > y)) { y = p.y; on = true; }
+    if (on) drawCommuter(ctx, i, 'run', state.time * 2 + i * 0.13, x, y + [0, 5, -4, 8, -7][i % 5]);
+  }
+}
+function render() {
+  const k = state.view.scale * dpr; ctx.setTransform(k, 0, 0, k, 0, -state.view.top * k);
+  world.drawBackground(ctx); level.drawLevel(ctx); if (!q.has('nohorde')) horde(); world.drawForeground(ctx);
+}
+render();
+window.bench = (m = 300) => { const a = performance.now(); for (let i = 0; i < m; i++) { step(1 / 60); render(); } ctx.getImageData(0, 0, 1, 1); return (performance.now() - a) / m; };
+if (q.has('bench')) document.title = 'ms ' + bench();
+if (q.has('play')) (function f() { requestAnimationFrame(f); step(1 / 60); render(); })();
+</script>

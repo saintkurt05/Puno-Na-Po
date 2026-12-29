@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<base href="../"><link rel="stylesheet" href="styles.css"><title>UI harness</title></head><body><script type="module">
+// Real index.html markup, ui.js and game.js with stubbed systems. ?s=menu|hud|surge|pause|count|over|play &font=Arial
+import * as ui from '../src/ui.js';
+import { initGame, startLoop } from '../src/game.js';
+import { state, emit, on } from '../src/state.js';
+import { STATIONS } from '../src/config.js';
+import { drawCommuter } from '../src/sprites.js';
+const q = new URLSearchParams(location.search), s = q.get('s') || 'menu';
+const page = new DOMParser().parseFromString(await (await fetch('index.html')).text(), 'text/html');
+document.body.append(document.importNode(page.getElementById('stage'), true));
+if (q.get('font')) document.documentElement.style.setProperty('--sign', q.get('font'));
+const nop = () => {};
+const world = { resetWorld: nop, updateWorld: nop, drawForeground: nop, drawBackground(c) {
+  const v = state.view; c.fillStyle = '#4a3a7c'; c.fillRect(0, v.top, v.w, 540 - v.top);
+  c.fillStyle = '#8a6fae'; for (let i = 0; i < 9; i++) c.fillRect(i * 150, 180 + (i * 67) % 120, 110, 300);
+  c.fillStyle = '#38344f'; c.fillRect(0, 452, v.w, 90); } };
+const crowd = { resetCrowd: nop, updateCrowd: nop, drawCrowd(c) { for (let i = 0; i < state.crowdCount; i++) drawCommuter(c, i, 'run', state.time * 2 + i * .2, 300 - i * 17, 452); } };
+on('setting:mute', (m) => { state.settings.muted = m; });
+ui.initUI();
+initGame({ ui, world, crowd, level: { resetLevel: nop, updateLevel: nop, drawLevel: nop },
+  entities: { resetEntities: nop, updateEntities: nop, drawEntities: nop, drawPopups: nop } }, document.getElementById('game'));
+window.dev = { state, emit };
+startLoop();
+if (s !== 'menu') {
+  emit('request:start');
+  Object.assign(state, { crowdCount: 14, peakCrowd: 23, commutersLeftBehind: 31, rushHourMinutes: 128 });
+  emit('station', { index: 7, name: STATIONS[7], lap: 0 }); state.stationIndex = 7; state.runTime = 7 * 22 + 5;
+  if (s === 'surge') emit('power:start', { type: 'surge' });
+  else Object.assign(state.power, { type: 'express', time: 3.2, duration: 5 });
+  if (s === 'pause' || s === 'count') emit('request:pause');
+  if (s === 'count') emit('confirm');
+  if (s === 'over') { emit('crowd:empty'); document.head.insertAdjacentHTML('beforeend', '<style>#over *{transition:none!important}</style>'); setTimeout(() => ui.updateUI(1), 300); } // skip the silent beat
+}
+</script></body></html>

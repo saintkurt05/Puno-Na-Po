@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MRT-2 Rush</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="description" content="A rainy rush hour crowd runner at MRT-2, Manila. Tap to hop, hold for a big jump.">
+<meta name="theme-color" content="#1a1630">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MRT-2 Rush">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%234d2380' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23f6f3ea' d='M8 5h16v18H8zM8 26h4l-2 3H6zm12 0h4l2 3h-4z'/%3E%3Cpath fill='%234d2380' d='M10 8h12v7H10zM10 18h3v2h-3zm9 0h3v2h-3z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main id="stage" data-mode="MENU">
+  <canvas id="game" aria-label="Commuters running through the rain at MRT-2"></canvas>
+
+  <section id="menu" class="layer" aria-label="Start">
+    <div class="hanger">
+      <div class="board">
+        <div class="board-top">
+          <svg class="train" viewBox="0 0 40 46" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M4 4Q4 0 8 0H32Q36 0 36 4V32Q36 36 32 36H8Q4 36 4 32ZM8 9V21H18.5V9ZM21.5 9V21H32V9ZM13 3V6H27V3ZM8 26V31H13V26ZM27 26V31H32V26ZM8 39H14L10 46H3ZM26 39H32L37 46H30Z"/></svg>
+          <h1>MRT-2 Rush</h1>
+        </div>
+        <div class="route" aria-hidden="true">
+          <span>Recto</span>
+          <svg viewBox="0 0 244 12" preserveAspectRatio="xMidYMid meet"><path d="M4 6H240" stroke="#7b3fb5" stroke-width="4"/><path id="route-dots" stroke="#4d2380" stroke-width="10" stroke-linecap="round"/><path id="route-dots-in" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>
+          <span>Antipolo</span>
+        </div>
+      </div>
+      <div class="led-strip" id="menu-led"></div>
+      <button id="btn-start" class="start" type="button">Tap to start</button>
+    </div>
+    <p class="hint"><b>Tap</b> to hop. <b>Hold</b> for a big jump. Crowds push through <span class="badge">4+</span> obstacles.</p>
+  </section>
+
+  <section id="hud" class="layer" aria-label="Run status">
+    <div class="readouts" id="readouts">
+      <div class="plate crowd" id="hud-crowd" role="img" aria-label="Crowd 1">
+        <svg viewBox="0 0 26 28" aria-hidden="true"><path fill="currentColor" d="M10 0a5 5 0 1 1 0 10A5 5 0 0 1 10 0ZM4 12H16Q18 12 18 14V21H15V28H5V21H2V14Q2 12 4 12ZM19 3a4 4 0 1 1 0 8 4 4 0 0 1-2-.6A7 7 0 0 0 17.300 3.400 4 4 0 0 1 19 3ZM20 13H23Q25 13 25 15V21H22.500V27H17V23H20Z"/></svg>
+        <span id="crowd-num">1</span>
+      </div>
+      <div class="plate led" id="hud-minutes" role="img" aria-label="Rush hour 0 minutes">
+        <span class="cap">Rush<br>hour</span><span id="minutes-led"></span>
+      </div>
+      <div class="plate station" id="hud-station"><span id="station-name">Recto</span></div>
+      <div class="plate power" id="hud-power" hidden><span id="power-label"></span><i class="bar"><i id="power-fill"></i></i></div>
+    </div>
+    <div class="buttons" data-ui>
+      <button id="btn-mute" class="icon" type="button" data-ui aria-label="Mute sound" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9H7L13 4V20L7 15H3Z"/><path class="on" d="M16 8.500Q18.500 12 16 15.500M18.700 6Q22.600 12 18.700 18"/><path class="off" d="M16 9L22 15M22 9L16 15"/></svg>
+      </button>
+      <button id="btn-pause" class="icon" type="button" data-ui aria-label="Pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4H10V20H6ZM14 4H18V20H14Z"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <section id="pause" class="layer" role="dialog" aria-modal="true" aria-labelledby="pause-title" data-ui hidden>
+    <div class="board pause-board">
+      <div class="board-top"><h2 id="pause-title">Paused</h2><p>Holding at <span id="pause-station">Recto</span></p></div>
+      <div class="pause-actions">
+        <button id="btn-resume" class="primary" type="button">Resume</button>
+        <button id="btn-restart" type="button">Restart</button>
+        <button id="btn-pause-mute" type="button" aria-pressed="false">Mute</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="count" class="layer" aria-hidden="true" hidden><div id="count-led" class="led-strip"></div></div>
+
+  <section id="over" class="layer" role="dialog" aria-modal="true" aria-labelledby="headline" data-ui hidden>
+    <h2 id="headline"><span>Filipinos don't deserve this.</span> <span>We deserve better public transportation.</span></h2>
+    <dl class="stats">
+      <div><dt>Peak Crowd</dt><dd id="stat-peak">0</dd></div>
+      <div><dt>Commuters Left Behind</dt><dd id="stat-left">0</dd></div>
+      <div><dt>Rush Hour Minutes Survived</dt><dd id="stat-minutes">0</dd></div>
+      <div><dt>Best Record (minutes)</dt><dd id="stat-best">0</dd></div>
+    </dl>
+    <button id="btn-again" type="button" disabled>Commute Again</button>
+  </section>
+
+  <section id="rotate" class="layer" role="alert" data-ui hidden>
+    <svg viewBox="0 0 120 120" aria-hidden="true"><g class="phone"><path fill="#f6f3ea" fill-rule="evenodd" d="M38 12H82Q88 12 88 18V102Q88 108 82 108H38Q32 108 32 102V18Q32 12 38 12ZM38 22V94H82V22ZM54 99V103H66V99Z"/></g></svg>
+    <p>Rotate your phone to Landscape</p>
+  </section>
+
+  <p id="live" class="sr" aria-live="assertive"></p>
+  <noscript>MRT-2 Rush needs JavaScript to run. Please turn it on and reload.</noscript>
+</main>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

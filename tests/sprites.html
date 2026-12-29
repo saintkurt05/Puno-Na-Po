@@ -1,0 +1,5 @@
+<!doctype html><body style="margin:0"><canvas id=c width=1400 height=900></canvas><script type=module>
+import {drawCommuter,LOOK_COUNT,setSpriteRes} from '../src/sprites.js';setSpriteRes(2);
+const x=c.getContext('2d');x.fillStyle='#5a5675';x.fillRect(0,0,1400,900);
+for(let i=0;i<LOOK_COUNT;i++)['stand','run','jump','fall','wait','glide','lost'].forEach((p,j)=>drawCommuter(x,i,p,.15,60+i*112,115+j*122,1));
+</script>

@@ -1,0 +1,29 @@
+<!doctype html><meta charset="utf-8"><title>Play the real page to a moment and stop</title>
+<!-- ?seed=4&t=30&want=traindoor|bus|tier2|glide|express|flooded : plays index.html with tests/bot.js, then freezes -->
+<style>html,body{margin:0;height:100%;overflow:hidden}iframe{border:0;width:100vw;height:100vh}</style>
+<iframe id="f" src="../"></iframe>
+<script type="module">
+const q = new URLSearchParams(location.search), w = document.getElementById('f').contentWindow;
+await new Promise((r) => { if (w.document.readyState === 'complete' && w.location.href !== 'about:blank') r(); else document.getElementById('f').onload = r; });
+const im = (p) => w.eval(`import('${p}')`);
+const { state, emit } = await im('./src/state.js'), G = await im('./src/game.js'), L = await im('./src/level.js'), { makeBot } = await im('./tests/bot.js'), U = await im('./src/ui.js');
+L.seedLevel(+(q.get('seed') || 4)); emit('request:start');
+const bot = makeBot({}), want = q.get('want');
+const seen = () => {
+  const on = (o) => o.x - state.scrollX > 380 && o.x - state.scrollX < 760;
+  if (!want) return true;
+  if (want === 'tier2') return state.platforms.some((p) => p.tier === 2 && p.x - state.scrollX < 250 && p.x + p.w - state.scrollX > 300);
+  if (want === 'flooded') return state.platforms.some((p) => p.flooded && p.x - state.scrollX < 200 && p.x + p.w - state.scrollX > 900);
+  if (want === 'glide' || want === 'express') return state.power.type === want && state.power.time < state.power.duration - 1 && (want !== 'glide' || state.runners[0].vy > 0);
+  return state.obstacles.some((o) => o.type === want && !o.cleared && on(o));
+};
+for (let i = 0; i < 400 * 60 && state.mode === 'PLAYING'; i++) {
+  if (state.runTime > +(q.get('t') || 10) && seen()) break;
+  bot(1 / 60); state.time += 1 / 60; G.step(1 / 60); U.updateUI(1 / 60);
+}
+document.title = JSON.stringify([state.runTime, state.crowdCount, state.mode]);
+if (state.mode === 'PLAYING') { state.speed = 0; w.requestAnimationFrame = () => 0; G.render();
+  // headless Chrome does not composite a canvas inside a frame, so copy it out (below the HUD)
+  const im2 = new Image(); im2.src = w.document.getElementById('game').toDataURL();
+  im2.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;clip-path:inset(56px 0 0 0)'; document.body.append(im2); }
+</script>
